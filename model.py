@@ -279,3 +279,47 @@ def train_srn(params, inputs, targets, lr, passes, context0=0.5):
 
     return new_params, errors
 
+# Step 5 - xor_sequence
+def xor_sequence(n_triples, rng):
+    """
+    Generate the input stream for the temporal XOR experiment.
+
+    Each triple consists of:
+        1. A randomly generated binary value a.
+        2. A randomly generated binary value b.
+        3. The XOR of a and b.
+
+    Both random bits are independently sampled with equal
+    probability of being 0 or 1.
+
+    Parameters
+    ----------
+    n_triples : int
+        Number of XOR triples to generate.
+
+    rng : numpy.random.Generator
+        Random number generator used to generate the binary values.
+
+    Returns
+    -------
+    numpy.ndarray
+        One-dimensional integer array of length 3 * n_triples,
+        containing consecutive XOR triples.
+    """
+
+    # Generate two independent random bits for every triple.
+    bits = rng.integers(
+        low=0,
+        high=2,
+        size=(n_triples, 2)
+    )
+
+    # Calculate the XOR of the two bits in each triple.
+    xor_bits = bits[:, 0] ^ bits[:, 1]
+
+    # Combine the original bits and their XOR into triples.
+    triples = np.column_stack((bits, xor_bits))
+
+    # Flatten the triples into a one-dimensional sequence.
+    return triples.reshape(-1)
+
