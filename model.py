@@ -655,3 +655,57 @@ def make_sentences(n, rng):
 
     return sentences
 
+# Step 12 - mean_hidden_by_word
+def mean_hidden_by_word(H, word_ids, n_words):
+    """
+    Calculate the mean hidden-state representation for each word.
+
+    For each word index w, average all hidden states H[t] for
+    which word_ids[t] equals w.
+
+    Words that never occur in the sequence receive a zero vector.
+
+    Parameters
+    ----------
+    H : numpy.ndarray
+        Hidden-state matrix of shape (n, n_hidden), where each
+        row represents the hidden state at one time step.
+
+    word_ids : numpy.ndarray or list
+        Sequence of length n containing the vocabulary index
+        of the word presented at each time step.
+
+    n_words : int
+        Total number of words in the vocabulary.
+
+    Returns
+    -------
+    numpy.ndarray
+        Float array of shape (n_words, n_hidden), where each
+        row contains the mean hidden-state representation
+        for the corresponding word.
+    """
+
+    # Convert inputs into NumPy arrays.
+    H = np.asarray(H, dtype=float)
+    word_ids = np.asarray(word_ids)
+
+    # Determine the number of hidden units.
+    n_hidden = H.shape[1]
+
+    # Initialize the result with zeros.
+    # Words that never occur will retain their zero vectors.
+    mean_hidden = np.zeros((n_words, n_hidden), dtype=float)
+
+    # Calculate the mean hidden state for each vocabulary word.
+    for w in range(n_words):
+
+        # Identify time steps where the current word was presented.
+        mask = word_ids == w
+
+        # Calculate the average hidden state if the word occurs.
+        if np.any(mask):
+            mean_hidden[w] = np.mean(H[mask], axis=0)
+
+    return mean_hidden
+

@@ -21,6 +21,7 @@ python scaffold.py
 - [x] **9.** encode_letters
 - [x] **10.** word_start_guesses
 - [x] **11.** make_sentences
+- [x] **12.** mean_hidden_by_word
 
 ---
 
