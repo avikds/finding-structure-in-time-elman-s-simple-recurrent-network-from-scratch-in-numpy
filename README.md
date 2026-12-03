@@ -23,6 +23,7 @@ python scaffold.py
 - [x] **11.** make_sentences
 - [x] **12.** mean_hidden_by_word
 - [x] **13.** cluster_tree
+- [x] **14.** cut_tree
 
 ---
 

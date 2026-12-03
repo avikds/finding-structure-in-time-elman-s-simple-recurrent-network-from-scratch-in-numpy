@@ -835,3 +835,89 @@ def cluster_tree(vectors, linkage="complete"):
 
     return merges
 
+# Step 14 - cut_tree
+def cut_tree(merges, n, k):
+    """
+    Cut a hierarchical clustering tree into k clusters.
+
+    Replays the first n - k merges from the clustering history.
+    Each merge combines two existing clusters into a new cluster
+    with ID n + j, where j is the merge index.
+
+    Final cluster labels are assigned according to the smallest
+    original point index contained in each cluster.
+
+    Parameters
+    ----------
+    merges : list
+        List of n - 1 merge tuples (a, b, distance), as returned
+        by cluster_tree().
+
+    n : int
+        Number of original data points.
+
+    k : int
+        Desired number of clusters, where 1 <= k <= n.
+
+    Returns
+    -------
+    numpy.ndarray
+        One-dimensional integer array of length n.
+        Each element contains the cluster label of its
+        corresponding original data point, ranging from 0 to k - 1.
+    """
+
+    # Validate the number of data points and requested clusters.
+    if n == 0 and k == 0:
+        return np.array([], dtype=int)
+
+    if n <= 0 or k < 1 or k > n:
+        raise ValueError("k must be between 1 and n.")
+
+    # Determine how many merges are required to obtain k clusters.
+    n_merges = n - k
+
+    # Ensure that the merge history contains enough operations.
+    if len(merges) < n_merges:
+        raise ValueError("Insufficient merge history.")
+
+    # Initially, every data point belongs to its own cluster.
+    # The dictionary maps cluster IDs to their original members.
+    clusters = {
+        i: [i] for i in range(n)
+    }
+
+    # Replay only the first n - k merges.
+    for j, (a, b, _) in enumerate(merges[:n_merges]):
+
+        # Verify that both clusters currently exist.
+        if a not in clusters or b not in clusters:
+            raise ValueError("Invalid merge history.")
+
+        # Combine the original members of both clusters.
+        merged_members = clusters[a] + clusters[b]
+
+        # Remove the two merged clusters.
+        del clusters[a]
+        del clusters[b]
+
+        # Assign the new cluster its sequential ID.
+        new_id = n + j
+        clusters[new_id] = merged_members
+
+    # Sort the remaining clusters by their smallest original member.
+    # This ensures deterministic cluster-label assignment.
+    sorted_clusters = sorted(
+        clusters.values(),
+        key=min
+    )
+
+    # Initialize the output array with integer labels.
+    labels = np.empty(n, dtype=int)
+
+    # Assign labels from 0 to k - 1.
+    for label, members in enumerate(sorted_clusters):
+        labels[members] = label
+
+    return labels
+
