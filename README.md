@@ -22,6 +22,7 @@ python scaffold.py
 - [x] **10.** word_start_guesses
 - [x] **11.** make_sentences
 - [x] **12.** mean_hidden_by_word
+- [x] **13.** cluster_tree
 
 ---
 

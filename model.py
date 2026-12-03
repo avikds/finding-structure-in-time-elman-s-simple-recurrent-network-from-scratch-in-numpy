@@ -709,3 +709,129 @@ def mean_hidden_by_word(H, word_ids, n_words):
 
     return mean_hidden
 
+# Step 13 - cluster_tree
+def cluster_tree(vectors, linkage="complete"):
+    """
+    Perform agglomerative hierarchical clustering using Euclidean distance.
+
+    Initially, every input vector forms its own cluster. At each iteration,
+    the two closest clusters are merged into a new cluster with a unique ID.
+
+    Supported linkage methods:
+        complete: Maximum pairwise distance between cluster members.
+        average:  Mean pairwise distance between cluster members.
+        single:   Minimum pairwise distance between cluster members.
+
+    Parameters
+    ----------
+    vectors : numpy.ndarray
+        Input data of shape (n, d), where n is the number of observations
+        and d is the number of features.
+
+    linkage : str, optional
+        Linkage criterion: "complete", "average", or "single".
+        Defaults to "complete".
+
+    Returns
+    -------
+    list
+        A list of n - 1 tuples, each containing:
+            (a, b, distance)
+
+        a and b are the IDs of the merged clusters, with a < b.
+        distance is their linkage distance as a Python float.
+        Newly created cluster IDs start at n and increase sequentially.
+    """
+
+    # Convert the input vectors into a floating-point NumPy array.
+    vectors = np.asarray(vectors, dtype=float)
+
+    # Validate the input dimensions.
+    if vectors.ndim != 2:
+        raise ValueError("vectors must be a 2-dimensional array.")
+
+    # Validate the linkage method.
+    if linkage not in ("complete", "average", "single"):
+        raise ValueError(
+            "linkage must be 'complete', 'average', or 'single'."
+        )
+
+    # Determine the number of observations.
+    n = vectors.shape[0]
+
+    # No merges are required for zero or one observation.
+    if n <= 1:
+        return []
+
+    # Calculate the pairwise Euclidean distance matrix.
+    differences = vectors[:, np.newaxis, :] - vectors[np.newaxis, :, :]
+    distances = np.linalg.norm(differences, axis=2)
+
+    # Initially, every observation is an independent cluster.
+    # Each cluster ID maps to its original member indices.
+    clusters = {
+        i: [i] for i in range(n)
+    }
+
+    # New cluster IDs begin after the original observation IDs.
+    next_id = n
+
+    # Store the sequence of cluster merges.
+    merges = []
+
+    # Perform exactly n - 1 merges to build the full hierarchy.
+    for _ in range(n - 1):
+
+        # Sort current cluster IDs to ensure deterministic tie-breaking.
+        cluster_ids = sorted(clusters.keys())
+
+        # Store the best merge found during this iteration.
+        best_merge = None
+
+        # Examine every possible pair of current clusters.
+        for i, a in enumerate(cluster_ids):
+            for b in cluster_ids[i + 1:]:
+
+                # Extract all pairwise distances between the two clusters.
+                pair_distances = distances[
+                    np.ix_(clusters[a], clusters[b])
+                ]
+
+                # Calculate the distance according to the linkage method.
+                if linkage == "complete":
+                    distance = float(np.max(pair_distances))
+
+                elif linkage == "average":
+                    distance = float(np.mean(pair_distances))
+
+                else:  # single linkage
+                    distance = float(np.min(pair_distances))
+
+                # Compare candidates by distance, then by cluster IDs.
+                # This provides deterministic tie-breaking.
+                candidate = (distance, a, b)
+
+                if best_merge is None or candidate < best_merge:
+                    best_merge = candidate
+
+        # Retrieve the two clusters and their merge distance.
+        distance, a, b = best_merge
+
+        # Record the merge using Python integers and a Python float.
+        merges.append((int(a), int(b), float(distance)))
+
+        # Combine the members of both clusters into a new cluster.
+        new_members = clusters[a] + clusters[b]
+
+        # Remove the old clusters.
+        del clusters[a]
+        del clusters[b]
+
+        # Assign the next available cluster ID to the merged cluster.
+        clusters[next_id] = new_members
+
+        # Increment the cluster ID for the next merge.
+        next_id += 1
+
+    return merges
+
