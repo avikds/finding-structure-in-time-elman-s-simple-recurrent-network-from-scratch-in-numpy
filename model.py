@@ -522,3 +522,41 @@ def error_by_position(sq_err, unit_lengths):
 
     return position_errors
 
+# Step 9 - encode_letters
+def encode_letters(text):
+    """
+    Encode lowercase English letters as five-bit binary vectors.
+
+    Each letter is represented by its alphabetical position:
+        a = 1, b = 2, ..., z = 26.
+
+    The binary representation uses five bits, ordered from
+    most significant bit to least significant bit.
+
+    Parameters
+    ----------
+    text : str
+        String containing lowercase English letters (a-z).
+
+    Returns
+    -------
+    numpy.ndarray
+        Float array of shape (len(text), 5), containing
+        one five-bit binary vector per letter.
+    """
+
+    # Convert each letter into its alphabetical position (1 to 26).
+    values = np.array(
+        [ord(ch) - ord('a') + 1 for ch in text],
+        dtype=int
+    )
+
+    # Define bit positions from most significant to least significant.
+    bit_positions = np.arange(4, -1, -1)
+
+    # Extract the five binary bits for each letter.
+    encoded = (values[:, np.newaxis] >> bit_positions) & 1
+
+    # Return the encoded representation as a float array.
+    return encoded.astype(float)
+
