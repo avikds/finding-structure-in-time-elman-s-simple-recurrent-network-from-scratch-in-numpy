@@ -114,3 +114,65 @@ def srn_grads(params, x, context, hidden, output, target):
 
     return grads
 
+# Step 3 - run_srn
+def run_srn(params, inputs, context0=0.5):
+    """
+    Run a frozen Simple Recurrent Network over an input sequence.
+
+    At each time step:
+    1. Compute the hidden state and output using srn_step().
+    2. Copy the current hidden state into the context units.
+    3. Use this context for the next time step.
+
+    No weights are updated during execution.
+
+    Parameters
+    ----------
+    params : dict
+        Dictionary containing the SRN weights and biases.
+
+    inputs : numpy.ndarray or list
+        Input sequence of shape (n, n_in), containing one input
+        vector per time step.
+
+    context0 : float, optional
+        Initial value assigned to every context unit before the
+        first time step. Defaults to 0.5.
+
+    Returns
+    -------
+    tuple
+        H : numpy.ndarray
+            Hidden states for all time steps, shape (n, n_hidden).
+
+        Y : numpy.ndarray
+            Output predictions for all time steps, shape (n, n_out).
+    """
+
+    # Determine the number of time steps and network dimensions.
+    n = len(inputs)
+    n_hidden = params["b_h"].shape[0]
+    n_out = params["b_y"].shape[0]
+
+    # Initialize the context units with the specified initial value.
+    context = np.full(n_hidden, context0, dtype=float)
+
+    # Allocate arrays to store hidden states and outputs.
+    H = np.empty((n, n_hidden), dtype=float)
+    Y = np.empty((n, n_out), dtype=float)
+
+    # Process the input sequence one time step at a time.
+    for t, x in enumerate(inputs):
+
+        # Perform one forward step using the current context.
+        hidden, output = srn_step(params, x, context)
+
+        # Store the current hidden state and output.
+        H[t] = hidden
+        Y[t] = output
+
+        # Copy the hidden state into the context units for the next step.
+        context = hidden.copy()
+
+    return H, Y
+
