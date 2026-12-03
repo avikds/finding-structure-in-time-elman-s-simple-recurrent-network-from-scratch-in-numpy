@@ -449,3 +449,76 @@ def letter_sequence(n_consonants, rng):
 
     return text, X
 
+# Step 8 - error_by_position
+def error_by_position(sq_err, unit_lengths):
+    """
+    Calculate the mean prediction error for each position within
+    a sequence of consecutive units.
+
+    The error sq_err[t] corresponds to the prediction of stream
+    element t + 1. The sequence wraps around, so the final
+    prediction corresponds to element 0.
+
+    Parameters
+    ----------
+    sq_err : numpy.ndarray or list
+        One-dimensional sequence of squared prediction errors.
+
+    unit_lengths : list or iterable
+        Lengths of the consecutive units in the stream.
+
+    Returns
+    -------
+    list
+        A list of Python floats containing the mean squared
+        prediction error for each within-unit position.
+    """
+
+    # Convert the squared errors into a NumPy array.
+    sq_err = np.asarray(sq_err, dtype=float)
+
+    # Ensure the errors form a one-dimensional array.
+    if sq_err.ndim != 1:
+        raise ValueError("sq_err must be a one-dimensional array.")
+
+    # Convert unit lengths into a list.
+    unit_lengths = list(unit_lengths)
+
+    # Handle an empty sequence.
+    if not unit_lengths:
+        if sq_err.size != 0:
+            raise ValueError("sq_err length must equal sum(unit_lengths).")
+        return []
+
+    # Ensure all units have positive lengths.
+    if any(length <= 0 for length in unit_lengths):
+        raise ValueError("All unit lengths must be positive.")
+
+    # Verify that the total unit length matches the error sequence.
+    if len(sq_err) != sum(unit_lengths):
+        raise ValueError("sq_err length must equal sum(unit_lengths).")
+
+    # Record the within-unit position of every stream element.
+    positions = np.concatenate([
+        np.arange(length) for length in unit_lengths
+    ])
+
+    # Each error belongs to the next stream element.
+    # Roll the positions to account for the one-step prediction
+    # and the wrap-around from the final element to the first.
+    target_positions = np.roll(positions, -1)
+
+    # Calculate the mean squared error for each unit position.
+    max_length = max(unit_lengths)
+    position_errors = []
+
+    for p in range(max_length):
+
+        # Select errors whose predicted targets occupy position p.
+        errors = sq_err[target_positions == p]
+
+        # Calculate the average error for the current position.
+        position_errors.append(float(np.mean(errors)))
+
+    return position_errors
+

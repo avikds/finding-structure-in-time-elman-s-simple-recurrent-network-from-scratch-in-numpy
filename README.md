@@ -17,6 +17,7 @@ python scaffold.py
 - [x] **5.** xor_sequence
 - [x] **6.** error_by_phase
 - [x] **7.** letter_sequence
+- [x] **8.** error_by_position
 
 ---
 
