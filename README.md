@@ -16,6 +16,7 @@ python scaffold.py
 - [x] **4.** train_srn
 - [x] **5.** xor_sequence
 - [x] **6.** error_by_phase
+- [x] **7.** letter_sequence
 
 ---
 

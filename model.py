@@ -381,3 +381,71 @@ def error_by_phase(sq_err, period):
 
     return phase_errors
 
+# Step 7 - letter_sequence
+def letter_sequence(n_consonants, rng):
+    """
+    Generate the consonant-vowel letter stream for Elman's
+    letter-sequence experiment.
+
+    Each randomly selected consonant is expanded into:
+        b -> ba
+        d -> dii
+        g -> guuu
+
+    Each letter is represented using six binary phonetic features
+    in the order:
+        Consonant, Vowel, Interrupted, High, Back, Voiced.
+
+    Parameters
+    ----------
+    n_consonants : int
+        Number of consonants to generate.
+
+    rng : numpy.random.Generator
+        Random number generator used to select consonants.
+
+    Returns
+    -------
+    tuple
+        text : str
+            Concatenated letter sequence without spaces.
+
+        X : numpy.ndarray
+            Float array of shape (len(text), 6), containing
+            one feature vector per letter.
+    """
+
+    # Define the correct six-dimensional feature vectors.
+    features = {
+        "b": [1, 0, 1, 0, 0, 1],
+        "d": [1, 0, 1, 1, 0, 1],
+        "g": [1, 0, 1, 0, 1, 1],
+        "a": [0, 1, 0, 0, 1, 1],
+        "i": [0, 1, 0, 1, 0, 1],
+        "u": [0, 1, 0, 1, 1, 1]
+    }
+
+    # Define the consonant-to-unit mapping.
+    units = {
+        "b": "ba",
+        "d": "dii",
+        "g": "guuu"
+    }
+
+    # Randomly select consonants with equal probability.
+    consonants = rng.choice(
+        ["b", "d", "g"],
+        size=n_consonants
+    )
+
+    # Expand and concatenate the consonant-vowel units.
+    text = "".join(units[c] for c in consonants)
+
+    # Convert every letter into its corresponding feature vector.
+    X = np.array(
+        [features[ch] for ch in text],
+        dtype=float
+    ).reshape(len(text), 6)
+
+    return text, X
+
