@@ -323,3 +323,61 @@ def xor_sequence(n_triples, rng):
     # Flatten the triples into a one-dimensional sequence.
     return triples.reshape(-1)
 
+# Step 6 - error_by_phase
+def error_by_phase(sq_err, period):
+    """
+    Calculate the mean squared prediction error for each phase
+    of a repeating sequence.
+
+    The error sq_err[t] corresponds to the prediction of the
+    next stream element, t + 1. Therefore, its phase is:
+
+        (t + 1) % period
+
+    Parameters
+    ----------
+    sq_err : numpy.ndarray or list
+        One-dimensional sequence of squared prediction errors.
+
+    period : int
+        Length of the repeating cycle.
+
+    Returns
+    -------
+    list
+        A list of Python floats containing the mean squared error
+        for each phase, from phase 0 to phase period - 1.
+        An empty phase is represented by NaN.
+    """
+
+    # Convert the input errors into a NumPy array.
+    sq_err = np.asarray(sq_err, dtype=float)
+
+    # Ensure the cycle length is positive.
+    if period <= 0:
+        raise ValueError("period must be a positive integer.")
+
+    # Store the average error for each phase.
+    phase_errors = []
+
+    # Group errors according to the phase of the predicted element.
+    for p in range(period):
+
+        # Identify time steps belonging to the current phase.
+        indices = np.arange(len(sq_err))
+        mask = ((indices + 1) % period) == p
+
+        # Extract the corresponding squared errors.
+        errors = sq_err[mask]
+
+        # Calculate the mean, handling phases with no observations.
+        mean_error = (
+            float(np.mean(errors))
+            if errors.size > 0
+            else float("nan")
+        )
+
+        phase_errors.append(mean_error)
+
+    return phase_errors
+
