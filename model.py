@@ -176,3 +176,106 @@ def run_srn(params, inputs, context0=0.5):
 
     return H, Y
 
+# Step 4 - train_srn
+def train_srn(params, inputs, targets, lr, passes, context0=0.5):
+    """
+    Train Elman's Simple Recurrent Network using online backpropagation.
+
+    The network processes one time step at a time, calculates the
+    prediction error, updates its parameters, and copies the current
+    hidden state into the context units.
+
+    The context is initialized only once and persists across passes.
+    No gradients are propagated through previous time steps.
+
+    Parameters
+    ----------
+    params : dict
+        Dictionary containing the SRN weights and biases.
+
+    inputs : numpy.ndarray
+        Input sequence of shape (n, n_in).
+
+    targets : numpy.ndarray
+        Desired output sequence of shape (n, n_out).
+
+    lr : float
+        Learning rate used for gradient descent.
+
+    passes : int
+        Number of complete passes through the input sequence.
+
+    context0 : float, optional
+        Initial value assigned to every context unit.
+        Defaults to 0.5.
+
+    Returns
+    -------
+    tuple
+        new_params : dict
+            Updated network parameters. The original params remain unchanged.
+
+        errors : list
+            Mean per-step squared error for each training pass.
+    """
+
+    # Create independent copies of the original parameters.
+    # This ensures that the input dictionary remains unchanged.
+    new_params = {
+        key: value.copy()
+        for key, value in params.items()
+    }
+
+    # Determine the number of time steps and hidden units.
+    n = len(inputs)
+    n_hidden = new_params["b_h"].shape[0]
+
+    # Initialize the context only once before training begins.
+    context = np.full(n_hidden, context0, dtype=float)
+
+    # Store the mean squared error for each training pass.
+    errors = []
+
+    # Perform the specified number of training passes.
+    for _ in range(passes):
+
+        # Reset the total error for the current pass.
+        total_error = 0.0
+
+        # Process the input sequence one time step at a time.
+        for x, target in zip(inputs, targets):
+
+            # Step 1: Perform the forward pass.
+            hidden, output = srn_step(
+                new_params, x, context
+            )
+
+            # Step 2: Accumulate the squared prediction error
+            # before updating the network parameters.
+            total_error += np.sum((output - target) ** 2)
+
+            # Step 3: Calculate gradients using the current parameters.
+            grads = srn_grads(
+                new_params,
+                x,
+                context,
+                hidden,
+                output,
+                target
+            )
+
+            # Step 4: Update all trainable parameters using
+            # the gradients calculated before any parameter update.
+            for key in new_params:
+                new_params[key] -= lr * grads[key]
+
+            # Step 5: Copy the current hidden state into the context.
+            # This context carries over to the next time step
+            # and is preserved when the next pass begins.
+            context = hidden.copy()
+
+        # Calculate the mean per-step squared error for this pass.
+        errors.append(total_error / n)
+
+    return new_params, errors
+

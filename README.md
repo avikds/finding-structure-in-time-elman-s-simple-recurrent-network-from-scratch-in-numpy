@@ -13,6 +13,7 @@ python scaffold.py
 - [x] **1.** srn_step
 - [x] **2.** srn_grads
 - [x] **3.** run_srn
+- [x] **4.** train_srn
 
 ---
 
