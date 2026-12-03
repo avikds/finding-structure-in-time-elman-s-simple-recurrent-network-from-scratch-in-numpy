@@ -19,6 +19,7 @@ python scaffold.py
 - [x] **7.** letter_sequence
 - [x] **8.** error_by_position
 - [x] **9.** encode_letters
+- [x] **10.** word_start_guesses
 
 ---
 

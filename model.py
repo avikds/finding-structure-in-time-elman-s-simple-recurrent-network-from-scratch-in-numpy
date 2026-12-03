@@ -560,3 +560,48 @@ def encode_letters(text):
     # Return the encoded representation as a float array.
     return encoded.astype(float)
 
+# Step 10 - word_start_guesses
+def word_start_guesses(sq_err):
+    """
+    Identify potential word beginnings using prediction errors.
+
+    The error sq_err[t] corresponds to the prediction of letter
+    t + 1. The sequence wraps around, meaning sq_err[-1]
+    represents the prediction error for letter 0.
+
+    A letter is considered a possible word beginning when its
+    prediction error is strictly greater than the mean error.
+
+    Parameters
+    ----------
+    sq_err : numpy.ndarray or list
+        One-dimensional sequence of squared prediction errors.
+
+    Returns
+    -------
+    numpy.ndarray
+        Sorted one-dimensional integer array containing the
+        positions of the guessed word beginnings.
+    """
+
+    # Convert the prediction errors into a NumPy array.
+    sq_err = np.asarray(sq_err, dtype=float)
+
+    # Handle an empty prediction-error sequence.
+    if sq_err.size == 0:
+        return np.array([], dtype=int)
+
+    # Calculate the mean prediction error across the entire stream.
+    mean_error = np.mean(sq_err)
+
+    # Shift the errors so that position k contains the error
+    # associated with predicting letter k.
+    # This automatically handles wrap-around for letter 0.
+    letter_errors = np.roll(sq_err, 1)
+
+    # Identify letter positions whose prediction error
+    # is strictly greater than the overall mean error.
+    guesses = np.flatnonzero(letter_errors > mean_error)
+
+    return guesses.astype(int)
+
