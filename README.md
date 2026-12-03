@@ -1,2 +1,17 @@
-# finding-structure-in-time-elman-s-simple-recurrent-network-from-scratch-in-numpy
-Finding Structure in Time (Elman, 1990), rebuilt in NumPy. Build the paper's simple recurrent network: a layer of logistic hidden units that sees the current input together with a set of context units, where the context units hold an exact copy of the hidden units from the previous time step. The copy has a fixed weight of 1 and is never trained,…
+# Finding Structure in Time: Elman's Simple Recurrent Network from Scratch in NumPy
+
+Finding Structure in Time (Elman, 1990), rebuilt in NumPy. Build the paper's simple recurrent network: a layer of logistic hidden units that sees the current input together with a set of context units, where the context units hold an exact copy of the hidden units from the previous time step. The copy has a fixed weight of 1 and is never trained, and the network learns with plain back-propagation on each step's prediction error, so no gradient travels back through time. Its only job is to predict the next item of a stream. Then repeat the paper's four experiments at a size that runs in about a minute on a CPU. In a stream of XOR triples the error falls on every third bit, the only one that can be predicted. In letters made of consonant-vowel units the error is high on each consonant and near zero on the vowels that follow it. In a stream of letters with no spaces the error peaks where words start, and those peaks mark word boundaries. In a stream of two- and three-word sentences, the hidden states averaged per word and grouped by hierarchical clustering separate nouns from verbs, and a new word used in place of man lands next to the other human nouns without any retraining.
+
+## How to run
+
+```bash
+python scaffold.py
+```
+
+## Steps
+
+- [x] **1.** srn_step
+
+---
+
+Built on Deep-ML.
