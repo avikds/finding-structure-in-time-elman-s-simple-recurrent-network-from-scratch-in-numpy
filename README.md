@@ -20,6 +20,7 @@ python scaffold.py
 - [x] **8.** error_by_position
 - [x] **9.** encode_letters
 - [x] **10.** word_start_guesses
+- [x] **11.** make_sentences
 
 ---
 

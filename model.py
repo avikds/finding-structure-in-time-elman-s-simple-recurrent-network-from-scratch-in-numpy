@@ -605,3 +605,53 @@ def word_start_guesses(sq_err):
 
     return guesses.astype(int)
 
+# Step 11 - make_sentences
+def make_sentences(n, rng):
+    """
+    Generate random sentences using predefined word categories
+    and sentence templates.
+
+    For each sentence:
+        1. Select a template uniformly at random from TEMPLATES.
+        2. Fill each template slot with a uniformly selected word
+           from its corresponding category in CATEGORIES.
+
+    All random selections use the supplied random generator.
+
+    Parameters
+    ----------
+    n : int
+        Number of sentences to generate.
+
+    rng : numpy.random.Generator
+        Random number generator used for template and word selection.
+
+    Returns
+    -------
+    list
+        A list containing n sentences. Each sentence is a list
+        of 2 or 3 word strings.
+    """
+
+    sentences = []
+
+    # Generate the requested number of sentences.
+    for _ in range(n):
+
+        # Select a template uniformly at random.
+        # Using an integer index supports templates of different lengths.
+        template_index = rng.integers(len(TEMPLATES))
+        template = TEMPLATES[template_index]
+
+        # Fill each template slot with a random word
+        # from its corresponding grammatical category.
+        sentence = [
+            str(rng.choice(CATEGORIES[slot]))
+            for slot in template
+        ]
+
+        # Store the completed sentence.
+        sentences.append(sentence)
+
+    return sentences
+
