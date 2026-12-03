@@ -11,6 +11,7 @@ python scaffold.py
 ## Steps
 
 - [x] **1.** srn_step
+- [x] **2.** srn_grads
 
 ---
 
